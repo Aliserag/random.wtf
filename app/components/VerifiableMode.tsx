@@ -35,10 +35,13 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
     }
   };
 
-  // Auto-enable verifiable mode when wallet connects
+  // Draws are only verifiable while a wallet is connected, so follow it both ways.
+  // Wallets can also disconnect from their own app, without touching our button.
   useEffect(() => {
     if (isConnected && address && isVerifiableMode) {
       onModeChange(true, address);
+    } else {
+      onModeChange(false, null);
     }
   }, [isConnected, address, isVerifiableMode, onModeChange]);
 

@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { selectRandomItem, generateVerifiableRandomItem } from '../utils/contracts';
 import { generateVerifiableRandomItemWagmi } from '../utils/wagmi-contracts';
-import { useWalletClient } from 'wagmi';
+import { useFlowWallet } from '../utils/useFlowWallet';
 import { parseFileToRows } from '../utils/fileParser';
 import ResultCard from './ResultCard';
 import VerificationDetails from './VerificationDetails';
@@ -29,7 +29,7 @@ export default function RandomList({ isVerifiableMode, walletAddress }: RandomLi
   } | null>(null);
   const [currentItemList, setCurrentItemList] = useState<string[]>([]);
   
-  const { data: walletClient } = useWalletClient();
+  const walletClient = useFlowWallet();
 
   const parseItems = (input: string): string[] => {
     // First, split by newlines
@@ -65,7 +65,11 @@ export default function RandomList({ isVerifiableMode, walletAddress }: RandomLi
       // Store the current item list for verification display
       setCurrentItemList(itemList);
 
-      if (isVerifiableMode && walletAddress && walletClient) {
+      if (isVerifiableMode) {
+        // Never fall back to a normal roll here: the button promised a public record
+        if (!walletAddress || !walletClient) {
+          throw new Error('Your wallet is not ready on Flow, so nothing was drawn. Switch it to Flow EVM or reconnect, then try again.');
+        }
         // Verifiable mode - create transaction using Wagmi
         const verificationData = await generateVerifiableRandomItemWagmi(walletClient, itemList);
         setResult(verificationData.result);
