@@ -7,6 +7,7 @@ import { useFlowWallet } from '../utils/useFlowWallet';
 import { RANDOMNESS_CONTRACT_ADDRESS } from '../config/contracts';
 import ResultCard from './ResultCard';
 import VerificationDetails from './VerificationDetails';
+import NoRecordNote from './NoRecordNote';
 
 interface RandomNumberProps {
   isVerifiableMode: boolean;
@@ -24,6 +25,7 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
     txHash: string;
     blockNumber: number;
     generationId: string;
+    walletAddress: string;
   } | null>(null);
   
   const walletClient = useFlowWallet();
@@ -56,7 +58,8 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
         setVerificationResult({
           txHash: verificationData.txHash,
           blockNumber: verificationData.blockNumber,
-          generationId: verificationData.generationId
+          generationId: verificationData.generationId,
+          walletAddress
         });
       } else {
         // Normal mode - view function
@@ -155,12 +158,13 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
           </ResultCard>
           
           {/* Verification Details */}
-          {isVerifiableMode && verificationResult && walletAddress && (
+          {verificationResult && (
             <VerificationDetails 
               result={verificationResult}
-              walletAddress={walletAddress}
+              walletAddress={verificationResult.walletAddress}
             />
           )}
+          {!verificationResult && !loading && <NoRecordNote />}
         </>
       )}
 

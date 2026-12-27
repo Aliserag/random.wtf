@@ -7,6 +7,7 @@ import { useFlowWallet } from '../utils/useFlowWallet';
 import { parseFileToRows } from '../utils/fileParser';
 import ResultCard from './ResultCard';
 import VerificationDetails from './VerificationDetails';
+import NoRecordNote from './NoRecordNote';
 
 interface RandomListProps {
   isVerifiableMode: boolean;
@@ -26,6 +27,7 @@ export default function RandomList({ isVerifiableMode, walletAddress }: RandomLi
     txHash: string;
     blockNumber: number;
     selectionId: string;
+    walletAddress: string;
   } | null>(null);
   const [currentItemList, setCurrentItemList] = useState<string[]>([]);
   
@@ -76,7 +78,8 @@ export default function RandomList({ isVerifiableMode, walletAddress }: RandomLi
         setVerificationResult({
           txHash: verificationData.txHash,
           blockNumber: verificationData.blockNumber,
-          selectionId: verificationData.selectionId
+          selectionId: verificationData.selectionId,
+          walletAddress
         });
       } else {
         // Normal mode - view function
@@ -293,13 +296,14 @@ export default function RandomList({ isVerifiableMode, walletAddress }: RandomLi
           </ResultCard>
           
           {/* Verification Details */}
-          {isVerifiableMode && verificationResult && walletAddress && (
+          {verificationResult && (
             <VerificationDetails 
               result={verificationResult}
-              walletAddress={walletAddress}
+              walletAddress={verificationResult.walletAddress}
               allItems={currentItemList}
             />
           )}
+          {!verificationResult && !loading && <NoRecordNote />}
         </>
       )}
     </div>
