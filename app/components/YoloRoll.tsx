@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import { getRandomNumber, makeYoloDecision } from '../utils/contracts';
 import { makeYoloDecisionWagmi } from '../utils/wagmi-contracts';
-import { useWalletClient } from 'wagmi';
+import { useFlowWallet } from '../utils/useFlowWallet';
 import VerificationDetails from './VerificationDetails';
+import NoRecordNote from './NoRecordNote';
 
 interface YoloRollProps {
   onClose: () => void;
@@ -20,9 +21,10 @@ export default function YoloRoll({ onClose, isVerifiableMode, walletAddress }: Y
     txHash: string;
     blockNumber: number;
     decisionId: string;
+    walletAddress: string;
   } | null>(null);
   
-  const { data: walletClient } = useWalletClient();
+  const walletClient = useFlowWallet();
 
   const roll = async () => {
     try {
@@ -32,14 +34,19 @@ export default function YoloRoll({ onClose, isVerifiableMode, walletAddress }: Y
 
       let randomNum: number;
       
-      if (isVerifiableMode && walletAddress && walletClient) {
+      if (isVerifiableMode) {
+        // Never fall back to a normal roll here: the button promised a public record
+        if (!walletAddress || !walletClient) {
+          throw new Error('Your wallet is not ready on Flow, so nothing was drawn. Switch it to Flow EVM or reconnect, then try again.');
+        }
         // Verifiable mode - create transaction with meaningful Yolo decision using Wagmi
         const yoloData = await makeYoloDecisionWagmi(walletClient);
         setResult(yoloData.decision);
         setVerificationResult({
           txHash: yoloData.txHash,
           blockNumber: yoloData.blockNumber,
-          decisionId: yoloData.decisionId
+          decisionId: yoloData.decisionId,
+          walletAddress
         });
       } else {
         // Normal mode - view function
@@ -108,14 +115,15 @@ export default function YoloRoll({ onClose, isVerifiableMode, walletAddress }: Y
             </button>
 
             {/* Verification Details */}
-            {isVerifiableMode && verificationResult && walletAddress && result && (
+            {result && !verificationResult && !rolling && !error && <NoRecordNote />}
+            {verificationResult && result && (
               <div className="mt-6 pt-6 border-t border-white/10">
                 <VerificationDetails 
                   result={{
                     ...verificationResult,
                     generationId: verificationResult.decisionId
                   }}
-                  walletAddress={walletAddress}
+                  walletAddress={verificationResult.walletAddress}
                   customResult={result}
                 />
               </div>

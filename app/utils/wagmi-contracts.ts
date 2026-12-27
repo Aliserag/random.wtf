@@ -4,6 +4,13 @@ import {
   RANDOMNESS_CONTRACT_ADDRESS 
 } from '../config/contracts';
 
+const drawError = (error: any, fallback: string) =>
+  new Error(
+    error.code === 'ACTION_REJECTED'
+      ? 'You cancelled in your wallet, so nothing was drawn.'
+      : error.message || fallback
+  );
+
 // Wagmi-compatible contract functions
 export const generateVerifiableRandomNumberWagmi = async (
   walletClient: any,
@@ -57,7 +64,7 @@ export const generateVerifiableRandomNumberWagmi = async (
     };
   } catch (error: any) {
     console.error('Error in generateVerifiableRandomNumberWagmi:', error);
-    throw new Error(error.message || 'Failed to generate verifiable random number');
+    throw drawError(error, 'Failed to generate verifiable random number');
   }
 };
 
@@ -109,7 +116,7 @@ export const generateVerifiableRandomItemWagmi = async (
     };
   } catch (error: any) {
     console.error('Error in generateVerifiableRandomItemWagmi:', error);
-    throw new Error(error.message || 'Failed to generate verifiable random item');
+    throw drawError(error, 'Failed to generate verifiable random item');
   }
 };
 
@@ -162,6 +169,6 @@ export const makeYoloDecisionWagmi = async (
     };
   } catch (error: any) {
     console.error('Error in makeYoloDecisionWagmi:', error);
-    throw new Error(error.message || 'Failed to make Yolo decision');
+    throw drawError(error, 'Failed to make Yolo decision');
   }
 };

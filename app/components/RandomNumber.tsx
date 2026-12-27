@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { getRandomNumber, generateVerifiableRandomNumber } from '../utils/contracts';
 import { generateVerifiableRandomNumberWagmi } from '../utils/wagmi-contracts';
-import { useWalletClient } from 'wagmi';
+import { useFlowWallet } from '../utils/useFlowWallet';
 import { RANDOMNESS_CONTRACT_ADDRESS } from '../config/contracts';
 import ResultCard from './ResultCard';
 import VerificationDetails from './VerificationDetails';
+import NoRecordNote from './NoRecordNote';
 
 interface RandomNumberProps {
   isVerifiableMode: boolean;
@@ -24,9 +25,10 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
     txHash: string;
     blockNumber: number;
     generationId: string;
+    walletAddress: string;
   } | null>(null);
   
-  const { data: walletClient } = useWalletClient();
+  const walletClient = useFlowWallet();
 
   const generateRandom = async () => {
     if (min >= max) {
@@ -45,14 +47,19 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
       setError(null);
       setVerificationResult(null);
 
-      if (isVerifiableMode && walletAddress && walletClient) {
+      if (isVerifiableMode) {
+        // Never fall back to a normal roll here: the button promised a public record
+        if (!walletAddress || !walletClient) {
+          throw new Error('Your wallet is not ready on Flow, so nothing was drawn. Switch it to Flow EVM or reconnect, then try again.');
+        }
         // Verifiable mode - create transaction using Wagmi
         const verificationData = await generateVerifiableRandomNumberWagmi(walletClient, min, max);
         setResult(verificationData.result);
         setVerificationResult({
           txHash: verificationData.txHash,
           blockNumber: verificationData.blockNumber,
-          generationId: verificationData.generationId
+          generationId: verificationData.generationId,
+          walletAddress
         });
       } else {
         // Normal mode - view function
@@ -151,12 +158,13 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
           </ResultCard>
           
           {/* Verification Details */}
-          {isVerifiableMode && verificationResult && walletAddress && (
+          {verificationResult && (
             <VerificationDetails 
               result={verificationResult}
-              walletAddress={walletAddress}
+              walletAddress={verificationResult.walletAddress}
             />
           )}
+          {!verificationResult && !loading && <NoRecordNote />}
         </>
       )}
 
