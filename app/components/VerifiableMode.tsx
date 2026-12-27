@@ -15,6 +15,7 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
   const { disconnect } = useDisconnect();
 
   const toggleVerifiableMode = (openConnectModal?: () => void) => {
+    setShowTooltip(false); // touch screens never fire mouseleave
     if (!isVerifiableMode) {
       // Enable verifiable mode
       setIsVerifiableMode(true);
@@ -93,7 +94,10 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
             // No wallet yet, so draws are still normal rolls - don't show the mode as on
             return (
               <button
-                onClick={openConnectModal}
+                onClick={() => {
+                  setShowTooltip(false);
+                  openConnectModal();
+                }}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
                 className="relative group"
