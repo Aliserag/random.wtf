@@ -34,6 +34,12 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
       return;
     }
 
+    // The contract takes uint64, and larger values lose precision in JavaScript
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 0) {
+      setError('Use whole numbers from 0 up to 9,007,199,254,740,991');
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
@@ -171,8 +177,8 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
               </p>
               <ul className="list-disc list-inside space-y-2 text-white">
                 <li>Normal roll: instant, free, no wallet. It leaves no public record.</li>
-                <li>Verifiable Mode: writes the result, the time and your wallet address to Flow, where anyone can look it up.</li>
-                <li>Picking a giveaway winner? Use Verifiable Mode and share the Flowscan link. Redraws you make in that mode are on record too.</li>
+                <li>Verifiable Mode: writes the result, the time and your wallet address to Flow, where anyone can look it up. Needs a wallet with a little FLOW for the network fee.</li>
+                <li>Picking a giveaway winner? Turn on Verifiable Mode before the first draw, then share the Flowscan link shown under the result. Redraws in that mode are on record too. Normal rolls are not.</li>
               </ul>
               <div className="pt-4 space-y-2">
                 <p className="text-neon-pink">Contract Address:</p>

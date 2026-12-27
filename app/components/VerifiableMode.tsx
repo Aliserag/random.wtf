@@ -90,7 +90,7 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
 
           // Verifiable mode enabled
           if (!isConnected || !mounted || !account || !chain) {
-            // Connecting or not connected - button shows connecting state
+            // No wallet yet, so draws are still normal rolls - don't show the mode as on
             return (
               <button
                 onClick={openConnectModal}
@@ -98,12 +98,9 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
                 onMouseLeave={() => setShowTooltip(false)}
                 className="relative group"
               >
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-neon-green to-neon-blue rounded-xl blur opacity-50 group-hover:opacity-75 transition duration-1000 animate-pulse"></div>
-                <div className="relative px-4 py-2 bg-black rounded-xl flex items-center gap-2 font-press-start text-xs text-neon-green border border-neon-green/50 transition-all duration-300">
-                  <svg className="w-4 h-4 text-neon-green" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span>Verifiable Mode</span>
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-neon-purple to-neon-pink rounded-xl blur opacity-50 group-hover:opacity-75 transition duration-1000 animate-pulse"></div>
+                <div className="relative px-4 py-2 bg-black rounded-xl flex items-center gap-2 font-press-start text-xs text-white border border-neon-purple/20 group-hover:text-neon-blue transition-all duration-300">
+                  <span>Connect wallet</span>
                 </div>
               </button>
             );
