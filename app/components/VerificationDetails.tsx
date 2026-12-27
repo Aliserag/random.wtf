@@ -21,18 +21,11 @@ export default function VerificationDetails({ result, walletAddress, customResul
     }
   };
 
-  const getShareableUrl = () => {
-    const baseUrl = window.location.origin;
-    const params = new URLSearchParams({
-      verify: 'true',
-      tx: result.txHash
-    });
-    return `${baseUrl}?${params.toString()}`;
-  };
+  // The public record itself, so whoever opens the link can check the draw
+  const flowscanUrl = `https://evm.flowscan.io/tx/${result.txHash}`;
 
   const openFlowscan = () => {
-    const url = `https://evm.flowscan.io/tx/${result.txHash}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    window.open(flowscanUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -119,7 +112,7 @@ export default function VerificationDetails({ result, walletAddress, customResul
               </button>
               
               <button
-                onClick={() => copyToClipboard(getShareableUrl())}
+                onClick={() => copyToClipboard(flowscanUrl)}
                 className="relative group"
               >
                 <div className="absolute -inset-0.5 bg-gradient-to-r from-neon-purple to-neon-pink rounded-lg blur opacity-50 group-hover:opacity-75 transition duration-1000"></div>
