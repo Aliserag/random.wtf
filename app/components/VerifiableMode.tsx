@@ -53,7 +53,7 @@ export default function VerifiableMode({ onModeChange }: VerifiableModeProps) {
             <div>
               <div className="font-press-start text-neon-blue mb-2">Verifiable Mode</div>
               <div className="text-neon-green mb-2">
-                Creates blockchain transactions that anyone can verify on Flowscan. Perfect for proving fairness in contests, giveaways, or important decisions.
+                Writes each draw to the Flow blockchain, so anyone can look up the result on Flowscan. Redraws in this mode are on record too. Made for giveaways and contests.
               </div>
               <div className="text-neon-pink text-xs">
                 💡 Note: You need FLOW tokens in your wallet to pay for transaction fees.
