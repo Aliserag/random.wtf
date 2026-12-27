@@ -34,6 +34,12 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
       return;
     }
 
+    // The contract takes uint64, and larger values lose precision in JavaScript
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min < 0) {
+      setError('Use whole numbers from 0 up to 9,007,199,254,740,991');
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
@@ -113,7 +119,7 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              <span>{isVerifiableMode ? 'Creating transaction...' : 'Waiting for next block...'}</span>
+              <span>{isVerifiableMode ? 'Creating transaction...' : 'Rolling...'}</span>
             </>
           ) : (
             <>
@@ -167,12 +173,12 @@ export default function RandomNumber({ isVerifiableMode, walletAddress }: Random
           {showInfo && (
             <div className="mt-4 space-y-4 text-sm">
               <p className="text-neon-green">
-                This random number generator uses Flow's Verifiable Random Function (VRF) to produce true random numbers that are:
+                Your number comes from Flow's on-chain randomness (VRF). The mode decides whether you get a receipt:
               </p>
               <ul className="list-disc list-inside space-y-2 text-white">
-                <li>Verifiably random and tamper-proof</li>
-                <li>Generated on-chain for maximum transparency</li>
-                <li>Secured by Flow's consensus mechanism</li>
+                <li>Normal roll: instant, free, no wallet. It leaves no public record.</li>
+                <li>Verifiable Mode: writes the result, the time and your wallet address to Flow, where anyone can look it up. Needs a wallet with a little FLOW for the network fee.</li>
+                <li>Picking a giveaway winner? Turn on Verifiable Mode before the first draw, then share the Flowscan link shown under the result. Redraws in that mode are on record too. Normal rolls are not.</li>
               </ul>
               <div className="pt-4 space-y-2">
                 <p className="text-neon-pink">Contract Address:</p>
